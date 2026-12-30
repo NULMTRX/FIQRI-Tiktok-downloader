@@ -1,0 +1,844 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FIQRI --> Downloader PRO</title>
+    
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <style>
+        :root {
+            --tiktok-red: #ff0050;
+            --tiktok-cyan: #00f2ff;
+            --accent-green: #00c853;
+            --accent-blue: #2196f3;
+            --accent-orange: #ff9800;
+        }
+
+        body {
+            background: radial-gradient(circle at center, #1a1e2e 0%, #060910 100%);
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+            font-family: 'Inter', -apple-system, sans-serif;
+            color: white;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            transition: background 0.5s ease;
+        }
+        .container {
+            width: 85%;
+            max-width: 340px; 
+            background: rgba(15, 23, 42, 0.68); 
+            backdrop-filter: blur(15px);
+            -webkit-backdrop-filter: blur(15px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 28px;
+            padding: 30px 25px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.8);
+            text-align: center;
+            margin: 15px;
+            z-index: 2;
+        }
+        
+        @keyframes pop {
+    from { transform: scale(0.8); opacity: 0; }
+    to { transform: scale(1); opacity: 1; }
+}
+        
+@media (min-width: 768px) {
+    body {
+        background-image: url('anime.gif');
+    }
+
+    .banner-gif {
+        display: none;
+    }
+
+    .container {
+        max-width: 350px; 
+        background: rgba(10, 15, 30, 0.32); 
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        border: 1px solid rgba(255, 255, 255, 0.15);
+    }
+}
+
+@media (max-width: 767px) {
+    .banner-gif {
+        display: none;
+    }
+}
+
+        h2 {
+            margin-bottom: 25px;
+            font-size: 20px;
+            font-weight: 800;
+            letter-spacing: -0.5px;
+            background: linear-gradient(135deg, #fff 0%, #94a3b8 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .input-wrapper { margin-bottom: 20px; }
+
+        input {
+            width: 100%;
+            padding: 14px;
+            border: 2px solid rgba(255, 255, 255, 0.05);
+            border-radius: 14px;
+            background: rgba(0, 0, 0, 0.4);
+            color: white;
+            outline: none;
+            box-sizing: border-box;
+            text-align: center;
+            font-size: 14px;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        input:focus {
+            border-color: var(--tiktok-red);
+            background: rgba(0, 0, 0, 0.6);
+            box-shadow: 0 0 20px rgba(255, 0, 80, 0.15);
+        }
+
+        #mainActionBtn {
+            width: 100%;
+            padding: 14px;
+            border: none;
+            border-radius: 14px;
+            background: linear-gradient(135deg, var(--tiktok-red) 0%, #90002d 100%);
+            color: white;
+            font-weight: 700;
+            font-size: 15px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            transition: all 0.4s ease;
+            box-shadow: 0 10px 15px -3px rgba(255, 0, 80, 0.3);
+        }
+
+        #mainActionBtn:hover {
+            transform: translateY(-2px);
+            filter: brightness(1.2);
+            box-shadow: 0 20px 25px -5px rgba(255, 0, 80, 0.4);
+        }
+
+        .download {
+            margin-top: 25px;
+            display: none;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .download button {
+            width: 100%;
+            padding: 12px;
+            border: none;
+            border-radius: 12px;
+            color: white;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            transition: all 0.3s ease;
+            font-size: 14px;
+        }
+
+        .btn-video { background: linear-gradient(135deg, var(--accent-green), #008a39); box-shadow: 0 4px 15px rgba(0, 200, 83, 0.2); }
+        .btn-audio { background: linear-gradient(135deg, var(--accent-blue), #1565c0); box-shadow: 0 4px 15px rgba(33, 150, 243, 0.2); }
+        .btn-slide { background: linear-gradient(135deg, var(--accent-orange), #e65100); box-shadow: 0 4px 15px rgba(255, 152, 0, 0.2); }
+
+        .download button:hover { transform: scale(1.03); filter: saturate(1.2); }
+
+        .loading { display: none; margin-top: 25px; }
+        .loader {
+            border: 4px solid rgba(255,255,255,0.05);
+            border-top: 4px solid var(--tiktok-red);
+            border-radius: 50%;
+            width: 30px;
+            height: 30px;
+            animation: spin 1s cubic-bezier(0.5, 0, 0.5, 1) infinite;
+            margin: auto;
+        }
+
+        .progress {
+            margin-top: 20px;
+            height: 6px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 20px;
+            overflow: hidden;
+        }
+
+        .bar {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, var(--tiktok-red), var(--tiktok-cyan));
+            transition: width 0.5s ease;
+        }
+
+        .msg { margin-top: 15px; font-size: 13px; color: #94a3b8; font-weight: 500; }
+
+        #galleryOverlay {
+            display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.95); z-index: 9999; overflow-y: auto; padding: 20px;
+        }
+        .gallery-grid {
+            display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+            gap: 12px; max-width: 800px; margin: 50px auto;
+        }
+        .gallery-grid img { width: 100%; border-radius: 12px; border: 1px solid rgba(255,255,255,0.2); }
+
+        .footer {
+            margin-top: 25px;
+            padding-top: 20px;
+            border-top: 1px solid rgba(255, 255, 255, 0.05);
+            font-size: 12px;
+        }
+
+        .dev-name {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: rgba(255, 255, 255, 0.03);
+            padding: 6px 12px;
+            border-radius: 100px;
+            color: #94a3b8;
+            font-weight: 600;
+            font-size: 11px;
+        }
+        
+        .banner-gif {
+            width: 85%;
+            max-width: 340px;
+            border-radius: 18px;
+            border: 2px solid rgba(255,255,255,0.15);
+            box-shadow: 0 0 15px rgba(0,242,255,0.2);
+            margin-bottom: 15px;
+        }
+
+        .dev-name span { color: var(--tiktok-cyan); text-shadow: 0 0 10px rgba(0, 242, 255, 0.3); }
+        .verified-icon { color: #3b82f6; }
+
+        @keyframes spin { 100% { transform: rotate(360deg); } }
+    </style>
+<style>
+:root { --nx-a:#ff0050; --nx-b:#00f2ff; --nx-panel:15,23,42; }
+html[data-theme="cyan"]    { --nx-a:#00a8ff; --nx-b:#00f2ff; --nx-deep:#0047a8; --nx-bg:#06304a; --nx-bg2:#020b14; --nx-panel:4,30,48; }
+html[data-theme="galaxy"]  { --nx-a:#a855f7; --nx-b:#d8b4fe; --nx-deep:#4c1d95; --nx-bg:#2e1065; --nx-bg2:#090316; --nx-panel:30,12,56; }
+html[data-theme="matrix"]  { --nx-a:#00a838; --nx-b:#39ff14; --nx-deep:#00471a; --nx-bg:#03220c; --nx-bg2:#000300; --nx-panel:0,18,6; }
+html[data-theme="crimson"] { --nx-a:#e10600; --nx-b:#ff6b5e; --nx-deep:#5c0000; --nx-bg:#330505; --nx-bg2:#070000; --nx-panel:30,4,6; }
+
+html[data-theme] { --tiktok-red:var(--nx-a); --tiktok-cyan:var(--nx-b); }
+html[data-theme] body { background:radial-gradient(circle at center,var(--nx-bg),var(--nx-bg2)) fixed; }
+@media (min-width:768px) {
+  html[data-theme] body { background:linear-gradient(rgba(var(--nx-panel),.68),rgba(var(--nx-panel),.68)) fixed, url('anime.gif') center/cover fixed; }
+}
+html[data-theme] .container { background:rgba(var(--nx-panel),.66); border-color:var(--nx-a); box-shadow:0 25px 50px -12px #000, 0 0 24px -4px var(--nx-a); }
+html[data-theme] #mainActionBtn,
+html[data-theme] .download .btn-video,
+html[data-theme] .download .btn-audio,
+html[data-theme] .download .btn-slide { background:linear-gradient(135deg,var(--nx-a),var(--nx-deep)); box-shadow:0 6px 18px -4px var(--nx-a); }
+html[data-theme] input:focus { border-color:var(--nx-a); box-shadow:0 0 20px var(--nx-a); }
+html[data-theme="matrix"] body { font-family:ui-monospace,Consolas,monospace; }
+html[data-theme] #profileModal > div { background:rgba(var(--nx-panel),.96)!important; box-shadow:0 0 25px var(--nx-a)!important; }
+html[data-theme] #profileModal a { color:var(--nx-b)!important; }
+html[data-theme] #profileModal button { background:var(--nx-a)!important; }
+
+#nxGear, #nxPanel button { font:inherit; color:#fff; cursor:pointer; }
+#nxGear { position:fixed; top:calc(12px + env(safe-area-inset-top,0px)); left:12px; z-index:9000; width:46px; height:46px; border-radius:14px; display:grid; place-items:center;
+  background:rgba(var(--nx-panel),.6); border:1px solid var(--nx-b); backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px); box-shadow:0 0 12px -2px var(--nx-b); transition:.25s; }
+#nxGear:hover { box-shadow:0 0 22px var(--nx-b); }
+#nxGear svg { transition:transform .5s; }
+#nxGear.spin svg { transform:rotate(180deg); }
+#nxShade { position:fixed; inset:0; z-index:9001; background:rgba(0,0,0,.6); opacity:0; visibility:hidden; transition:.3s; }
+#nxPanel { position:fixed; top:0; bottom:0; left:0; z-index:9002; width:min(360px,100%); box-sizing:border-box; display:flex; flex-direction:column;
+  padding:calc(12px + env(safe-area-inset-top,0px)) 16px env(safe-area-inset-bottom,0px); background:rgba(var(--nx-panel),.92); border-right:1px solid var(--nx-a);
+  backdrop-filter:blur(18px); -webkit-backdrop-filter:blur(18px); transform:translateX(-100%); visibility:hidden; transition:transform .3s, visibility .3s; }
+.nx-open #nxPanel { transform:none; visibility:visible; box-shadow:0 0 40px -8px var(--nx-a); }
+.nx-open #nxShade { opacity:1; visibility:visible; }
+.nx-open { overflow:hidden; }
+.nx-head { display:flex; align-items:center; justify-content:space-between; margin-bottom:14px; }
+.nx-head button { width:44px; height:44px; border-radius:12px; border:1px solid #ffffff22; background:#ffffff0d; display:grid; place-items:center; }
+.nx-view { display:none; overflow-y:auto; flex:1; padding-bottom:20px; }
+.nx-view.on { display:block; animation:nxIn .3s ease; }
+@keyframes nxIn { from { opacity:0; transform:translateX(-14px); } }
+.nx-item { width:100%; display:flex; align-items:center; gap:12px; padding:14px; margin-bottom:10px; border-radius:14px; background:#ffffff0a; border:1px solid #ffffff1a; text-align:left; transition:.2s; }
+.nx-item:hover, .nx-themes button:hover { border-color:var(--nx-b); box-shadow:0 0 14px -4px var(--nx-b); }
+.nx-item:active, .nx-themes button:active { transform:scale(.97); }
+.nx-item svg { color:var(--nx-b); flex:none; }
+.nx-info { display:grid; grid-template-columns:auto 1fr; gap:6px 14px; font-size:12px; margin-top:18px; border-top:1px solid #ffffff1a; padding-top:14px; }
+.nx-info dt { color:#94a3b8; } .nx-info dd { margin:0; }
+
+.nx-themes { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:14px; }
+.nx-themes button { padding:8px; border-radius:14px; background:#ffffff0a; border:1px solid #ffffff1a; font-size:12px!important; }
+.nx-themes button.on { border:2px solid var(--p); box-shadow:0 0 16px -2px var(--p); }
+.nx-themes span { display:block; height:54px; border-radius:9px; margin-bottom:6px; background:linear-gradient(var(--s),var(--s)) center 14px/60% 7px no-repeat, linear-gradient(var(--p),var(--p)) center 30px/60% 12px no-repeat, #070a12; }
+
+.nx-card { padding:12px; margin-bottom:10px; border-radius:14px; background:#ffffff0a; border:1px solid #ffffff1a; font-size:12px; overflow-wrap:anywhere; }
+.nx-card h4 { display:flex; align-items:center; gap:8px; margin:0 0 6px; font-size:13px; color:var(--nx-b); }
+.nx-card p { margin:4px 0; } .nx-card small { color:#94a3b8; display:block; }
+.nx-card button { margin:8px 8px 0 0; padding:9px 12px; border-radius:10px; border:1px solid var(--nx-a); background:transparent; }
+
+.nx-phone, .nx-monitor { margin:6px auto; background:#05070d; text-align:center; font-size:13px; }
+.nx-phone { max-width:240px; border:8px solid #111827; outline:1px solid var(--nx-b); border-radius:34px; padding:22px 6px; box-shadow:0 0 28px -4px var(--nx-b); }
+.nx-monitor { border:1px solid #00f2ff; border-radius:14px; padding:26px 8px 8px; box-shadow:0 0 26px -4px #00f2ff;
+  background:radial-gradient(circle,#00f2ff 3px,transparent 4px) 8px 8px/14px 10px no-repeat, rgba(0,242,255,.07); }
+.nx-phone img, .nx-monitor img { display:block; width:100%; height:auto; border-radius:8px; }
+.nx-phone img[hidden], .nx-monitor img[hidden] { display:none; }
+
+@media (max-width:767px) { body { box-sizing:border-box; padding:62px 0 12px; } }
+@media (prefers-reduced-motion:reduce) { #nxPanel, .nx-view.on, #nxGear svg { transition:none; animation:none; } }
+</style>
+<style>
+@media (max-width:767px) {
+  body::before { content:""; position:fixed; inset:0; z-index:-1; pointer-events:none;
+    background:linear-gradient(rgba(var(--nx-panel),.35),rgba(var(--nx-panel),.35)), url('mobile.gif') center/cover no-repeat; }
+}
+</style>
+<style>
+@media (max-width:767px) { html.nx-off-mobile body::before { display:none; } }
+@media (min-width:768px) { html.nx-off-pc body { background-image:radial-gradient(circle at center,var(--nx-bg,#1a1e2e),var(--nx-bg2,#060910))!important; } }
+</style>
+<style>.nx-badge{width:30px;text-align:center;color:var(--nx-b)} [data-lang="jv"]{margin-left:24px;width:calc(100% - 24px)} [data-lang].on{border:2px solid var(--nx-a)}</style>
+</head>
+<body>
+<img src="anime.gif" class="banner-gif">
+<div class="container">
+<div style="display:flex; justify-content:center; align-items:center; gap:12px; margin-bottom:12px;">
+    
+    <div style="width:58px; height:58px; border-radius:50%; overflow:hidden; background:rgba(255,255,255,0.05); display:flex; align-items:center; justify-content:center; border:2px solid rgba(255,255,255,0.12); box-shadow:0 0 15px rgba(255,0,80,0.15);">
+        <img src="tiktok.png" style="width:100%; height:100%; object-fit:cover; border-radius:50%;">
+    </div>
+
+</div>
+    <h2>Downloader TikTok PRO</h2>
+
+    <div class="input-wrapper">
+        <input id="url" placeholder="Tempel tautan video di sini">
+    </div>
+
+    <button id="mainActionBtn" onclick="start()">
+        <i data-lucide="download"></i> Download Sekarang
+    </button>
+
+    <div class="loading" id="loading">
+        <div class="loader"></div>
+    </div>
+
+    <div class="progress">
+        <div class="bar" id="bar"></div>
+    </div>
+
+    <div id="capBox" style="display:none; background:rgba(255,255,255,0.05); padding:10px; border-radius:12px; margin-top:15px; font-size:12px; text-align:left; border-left:3px solid var(--tiktok-red);">
+        <b style="color:var(--tiktok-cyan)">Caption:</b> <span id="capText" style="color:#e2e8f0; line-height:1.4;"></span>
+    </div>
+
+    <div class="msg" id="msg">Sistem siap digunakan</div>
+
+    <div class="download" id="buttons">
+        <a id="videoLink" target="_blank" style="text-decoration:none">
+            <button class="btn-video"><i data-lucide="video"></i> Simpan Video</button>
+        </a>
+        <a id="audioLink" target="_blank" style="text-decoration:none">
+            <button class="btn-audio"><i data-lucide="music"></i> Simpan MP3</button>
+        </a>
+        <a id="galleryLink" style="text-decoration:none; display:none; cursor:pointer;" onclick="openGal()">
+            <button class="btn-slide"><i data-lucide="image"></i> Buka Galeri Foto</button>
+        </a>
+
+        <button onclick="location.reload()" style="background:rgba(255,255,255,0.03); border:1px solid rgba(255,255,255,0.1); margin-top:10px; font-size:11px; color:#94a3b8;">
+            <i data-lucide="refresh-cw" size="12"></i> Coba Link Lain
+        </button>
+    </div>
+
+    <div class="footer">
+<div class="dev-name" style="background:none; padding:0;">
+            <i data-lucide="code-2" size="14"></i>
+            Developer: <span>FIQRI</span>
+            <i data-lucide="badge-check" size="14" class="verified-icon"></i>
+        </div>
+        <div style="opacity: 0.4; margin-top: 8px; font-size: 10px;">&copy; 2026 NULMATRIX System v2.0</div>
+    </div>
+</div>
+
+<div id="galleryOverlay">
+    <div style="text-align:center; position:sticky; top:0; background:rgba(0,0,0,0.8); padding:20px; z-index:10;">
+        <button onclick="closeGal()" style="padding:10px 25px; background:var(--tiktok-red); border:none; color:white; border-radius:12px; cursor:pointer; font-weight:bold;">Tutup Galeri</button>
+    </div>
+    <div class="gallery-grid" id="galleryContent"></div>
+</div>
+
+<script>
+lucide.createIcons();
+
+const bar=document.getElementById("bar");
+const msg=document.getElementById("msg");
+const loading=document.getElementById("loading");
+const buttons=document.getElementById("buttons");
+const videoLink=document.getElementById("videoLink");
+const audioLink=document.getElementById("audioLink");
+const galleryLink=document.getElementById("galleryLink");
+const urlInput=document.getElementById("url");
+const mainBtn=document.getElementById("mainActionBtn");
+
+let listFoto = [];
+
+document.addEventListener("paste",e=>{
+    let text=(e.clipboardData||window.clipboardData).getData("text");
+    if(text.includes("tiktok.com") || text.includes("instagram.com")){ urlInput.value=text; }
+});
+
+function progress(p,t){
+    bar.style.width=p+"%";
+    msg.innerText=t;
+}
+
+function valid(url){ return url.includes("tiktok.com") || url.includes("instagram.com"); }
+
+const APIs=[
+    async function(url){
+        let r=await fetch(`https://www.tikwm.com/api/?url=${encodeURIComponent(url)}`);
+        let d=await r.json();
+        return{ video: d.data.play, audio: d.data.music, images: d.data.images, title: d.data.title };
+    }
+];
+
+async function start(){
+    let url=urlInput.value.trim();
+    buttons.style.display="none";
+    document.getElementById("capBox").style.display="none";
+    galleryLink.style.display="none";
+    
+    if(!valid(url)){ msg.innerText="Tautan tidak didukung!"; return; }
+    loading.style.display="block";
+    progress(20,"Menghubungkan ke API...");
+    
+    for(let api of APIs){
+        try{
+            progress(60,"Menguraikan media...");
+            let data=await api(url);
+            if(data.video || (data.images && data.images.length > 0)){
+                progress(100,"Berhasil!");
+                
+                if(data.title) {
+                    document.getElementById("capBox").style.display = "block";
+                    document.getElementById("capText").innerText = data.title;
+                }
+                if(data.images && data.images.length > 0) {
+                    listFoto = data.images;
+                    galleryLink.style.display = "block";
+                    videoLink.style.display = "none";
+                } else {
+                    galleryLink.style.display = "none";
+                    videoLink.style.display = "block";
+                    videoLink.href=data.video;
+                }
+                if(data.audio){ 
+                    audioLink.href=data.audio; 
+                    audioLink.style.display="block";
+                } else { 
+                    audioLink.style.display="none";
+                }
+
+                mainBtn.style.display = "none";
+                buttons.style.display = "flex";
+                loading.style.display = "none";
+                return;
+            }
+        }catch(e){ console.log("Gagal, mencoba server..."); }
+    }
+    loading.style.display="none";
+    msg.innerText="Gagal mengunduh.";
+}
+
+function openGal() {
+    const cont = document.getElementById("galleryContent");
+    cont.innerHTML = "";
+    listFoto.forEach((img, i) => {
+        cont.innerHTML += `
+            <div style="text-align:center; background:rgba(255,255,255,0.05); padding:10px; border-radius:15px;">
+                <img src="${img}">
+                <a href="${img}" download="TikTok_Photo_${i+1}.jpg" target="_blank" style="display:block; margin-top:10px; color:var(--tiktok-cyan); font-size:12px; text-decoration:none; font-weight:bold; background:rgba(0,242,255,0.1); padding:5px; border-radius:5px;">
+                   <i data-lucide="download" size="12"></i> Download #${i+1}
+                </a>
+            </div>`;
+    });
+    lucide.createIcons(); 
+    document.getElementById("galleryOverlay").style.display = "block";
+    document.body.style.overflow = "hidden";
+}
+
+function closeGal() { 
+    document.getElementById("galleryOverlay").style.display = "none"; 
+    document.body.style.overflow = "auto";
+}
+
+function openProfile(){
+    document.getElementById("profileModal").style.display="flex";
+    document.body.style.overflow="hidden";
+}
+
+function closeProfile(e){
+    if(!e || e.target.id === "profileModal"){
+        document.getElementById("profileModal").style.display="none";
+        document.body.style.overflow="auto";
+    }
+}
+</script>
+<div id="profileModal" onclick="closeProfile(event)" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.85); z-index:99999; justify-content:center; align-items:center; padding:20px;">
+  
+    
+    <div style="width:100%; max-width:360px; background:rgba(15,23,42,0.95); border:1px solid rgba(255,255,255,0.1); border-radius:18px; padding:20px; text-align:center; box-shadow:0 0 25px rgba(0,242,255,0.15); animation:pop .25s ease;">
+
+        <h3 style="color:white; margin-bottom:15px; font-size:16px;">
+            Developer: FIQRI NAUFAL MAHARDIKA
+        </h3>
+
+        <div style="display:flex; flex-direction:column; gap:10px; font-size:14px;">
+
+            <a href="https://www.tiktok.com/@nulmtrx?_r=1&_t=ZS-96Xg2XAVVu0" target="_blank"
+            style="padding:10px; background:rgba(255,255,255,0.05); border-radius:10px; color:#00f2ff; text-decoration:none;">
+                TikTok
+            </a>
+
+            <a href="https://t.me/NUlmTRx" target="_blank"
+            style="padding:10px; background:rgba(255,255,255,0.05); border-radius:10px; color:#00f2ff; text-decoration:none;">
+                Telegram
+            </a>
+
+        </div>
+
+        <button onclick="closeProfile()"
+        style="margin-top:15px; padding:10px 20px; background:#ff0050; border:none; color:white; border-radius:10px; cursor:pointer;">
+            Tutup
+        </button>
+
+    </div>
+</div>
+<button id="nxGear" type="button" aria-label="Buka menu"><i data-lucide="settings"></i></button>
+<div id="nxShade"></div>
+<aside id="nxPanel" aria-label="Menu" aria-hidden="true">
+  <header class="nx-head">
+    <button type="button" id="nxBack" aria-label="Kembali"><i data-lucide="arrow-left"></i></button>
+    <strong id="nxTitle">Menu</strong>
+    <button type="button" id="nxClose" aria-label="Tutup"><i data-lucide="x"></i></button>
+  </header>
+
+  <section class="nx-view" data-view="menu">
+    <button type="button" class="nx-item" data-go="theme"><i data-lucide="sliders-horizontal"></i>Pengaturan</button>
+    <button type="button" class="nx-item" data-go="history"><i data-lucide="clock"></i>History</button>
+    <button type="button" class="nx-item" data-go="mobile"><i data-lucide="smartphone"></i>Mobile Display</button>
+    <button type="button" class="nx-item" data-go="pc"><i data-lucide="monitor"></i>PC Display</button>
+    <button type="button" class="nx-item" data-go="lang"><i data-lucide="languages"></i>Bahasa</button>
+    <button type="button" class="nx-item" id="nxDev"><i data-lucide="code-2"></i>Developer FIQRI</button>
+    <dl class="nx-info">
+      <dt>Status</dt><dd id="nxStatus"></dd>
+      <dt>Browser</dt><dd id="nxBrowser"></dd>
+      <dt>Perangkat</dt><dd id="nxDevice"></dd>
+      <dt>Waktu</dt><dd id="nxClock"></dd>
+      <dt>Versi</dt><dd>NULMATRIX System v2.0</dd>
+    </dl>
+  </section>
+
+  <section class="nx-view" data-view="lang">
+      <button type="button" class="nx-item" data-lang="ru" data-noi18n><b class="nx-badge">🇷🇺</b>Русский</button>
+      <button type="button" class="nx-item" data-lang="ja" data-noi18n><b class="nx-badge">🇯🇵</b>日本語</button>
+      <button type="button" class="nx-item" data-lang="en" data-noi18n><b class="nx-badge">🇬🇧</b>English</button>
+      <button type="button" class="nx-item" data-lang="id" data-noi18n><b class="nx-badge">🇮🇩</b>Bahasa Indonesia</button>
+      <button type="button" class="nx-item" data-lang="jv" data-noi18n><b class="nx-badge">&gt;</b>Basa Jawa</button>
+  </section>
+
+  <section class="nx-view" data-view="theme">
+    <div class="nx-themes">
+      <button type="button" data-theme-id="default" style="--p:#ff0050;--s:#00f2ff"><span></span>Default Dark Cyber</button>
+      <button type="button" data-theme-id="cyan" style="--p:#00c6ff;--s:#0066ff"><span></span>Neon Cyan</button>
+      <button type="button" data-theme-id="galaxy" style="--p:#a855f7;--s:#6d28d9"><span></span>Purple Galaxy</button>
+      <button type="button" data-theme-id="matrix" style="--p:#00c844;--s:#39ff14"><span></span>Matrix Green</button>
+      <button type="button" data-theme-id="crimson" style="--p:#e10600;--s:#ff5a4d"><span></span>Crimson Red</button>
+    </div>
+    <button type="button" class="nx-item" id="nxReset"><i data-lucide="rotate-ccw"></i>Reset Theme</button>
+  </section>
+
+  <section class="nx-view" data-view="history">
+    <button type="button" class="nx-item" id="nxClear"><i data-lucide="trash-2"></i><span>Hapus semua history</span></button>
+    <div id="nxList"></div>
+  </section>
+
+  <section class="nx-view" data-view="mobile">
+    <button type="button" class="nx-item" data-bg="mobile" aria-pressed="true"><i data-lucide="power"></i><span></span></button>
+    <div class="nx-phone">
+      <img id="nxMobileImg" data-src="mobile.gif" alt="Animasi tampilan HP">
+      <p hidden>File mobile.gif belum tersedia. Letakkan di folder yang sama dengan index.html.</p>
+    </div>
+  </section>
+
+  <section class="nx-view" data-view="pc">
+    <button type="button" class="nx-item" data-bg="pc" aria-pressed="true"><i data-lucide="power"></i><span></span></button>
+    <div class="nx-monitor">
+      <img id="nxPcImg" data-src="anime.gif" alt="Animasi tampilan PC">
+      <p hidden>File anime.gif tidak ditemukan. Letakkan di folder yang sama dengan index.html.</p>
+    </div>
+  </section>
+</aside>
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const all = q => document.querySelectorAll(q);
+  const icons = () => window.lucide && lucide.createIcons();
+  const store = {
+    get(k) { try { return localStorage.getItem(k); } catch { return null; } },
+    set(k, v) { try { localStorage.setItem(k, v); } catch {} }
+  };
+
+  function setTheme(id) {
+    if (!['cyan', 'galaxy', 'matrix', 'crimson'].includes(id)) id = 'default';
+    if (id === 'default') delete document.documentElement.dataset.theme;
+    else document.documentElement.dataset.theme = id;
+    all('[data-theme-id]').forEach(b => b.classList.toggle('on', b.dataset.themeId === id));
+    store.set('nxTheme', id);
+  }
+  all('[data-theme-id]').forEach(b => b.onclick = () => setTheme(b.dataset.themeId));
+  $('nxReset').onclick = () => setTheme('default');
+  setTheme(store.get('nxTheme'));
+
+  all('[data-bg]').forEach(b => {
+    const mode = b.dataset.bg, key = 'nxBg_' + mode;
+    const name = mode === 'pc' ? 'PC' : 'HP';
+    const apply = on => {
+      document.documentElement.classList.toggle('nx-off-' + mode, !on);
+      b.querySelector('span').textContent = 'Latar GIF ' + name + ': ' + (on ? 'ON' : 'OFF');
+      b.setAttribute('aria-pressed', String(on));
+    };
+    apply(store.get(key) !== 'off');
+    b.onclick = () => {
+      const on = b.getAttribute('aria-pressed') !== 'true';
+      store.set(key, on ? 'on' : 'off');
+      apply(on);
+    };
+  });
+
+  const titles = { lang: 'Bahasa', menu: 'Menu', theme: 'Pengaturan tema', history: 'History', mobile: 'Mobile Display', pc: 'PC Display' };
+  function show(view) {
+    all('.nx-view').forEach(v => v.classList.toggle('on', v.dataset.view === view));
+    $('nxTitle').textContent = titles[view];
+    $('nxBack').style.visibility = view === 'menu' ? 'hidden' : 'visible';
+    if (view === 'history') render();
+    if (view === 'mobile') loadGif($('nxMobileImg'));
+    if (view === 'pc') loadGif($('nxPcImg'));
+  }
+  function toggle(open) {
+    document.body.classList.toggle('nx-open', open);
+    $('nxGear').classList.toggle('spin', open);
+    $('nxPanel').setAttribute('aria-hidden', String(!open));
+    if (open) { show('menu'); info(); }
+  }
+  $('nxGear').onclick = () => toggle(true);
+  $('nxClose').onclick = $('nxShade').onclick = () => toggle(false);
+  $('nxBack').onclick = () => show('menu');
+  all('[data-go]').forEach(b => b.onclick = () => show(b.dataset.go));
+  document.addEventListener('keydown', e => e.key === 'Escape' && toggle(false));
+  $('nxDev').onclick = () => { toggle(false); openProfile(); };
+
+  function loadGif(img) {
+    const note = img.nextElementSibling;
+    img.hidden = false; note.hidden = true;
+    img.onerror = () => { img.hidden = true; note.hidden = false; };
+    img.src = img.dataset.src;
+  }
+
+  function info() {
+    const ua = navigator.userAgent;
+    const browser = /; wv\)/.test(ua) ? 'Android WebView' : /Edg/.test(ua) ? 'Microsoft Edge'
+      : /Firefox|FxiOS/.test(ua) ? 'Firefox' : /OPR/.test(ua) ? 'Opera'
+      : /Chrome|CriOS/.test(ua) ? 'Chrome' : /Safari/.test(ua) ? 'Safari' : 'Lainnya';
+    $('nxStatus').textContent = navigator.onLine ? '🟢 ONLINE' : '🔴 OFFLINE';
+    $('nxBrowser').textContent = browser;
+    $('nxDevice').textContent = /Android|iPhone|iPad|Mobi/i.test(ua) ? 'Mobile' : 'Desktop';
+    $('nxClock').textContent = dateText(new Date()) + ', ' + timeText(new Date());
+  }
+  setInterval(() => document.body.classList.contains('nx-open') && info(), 1000);
+
+  function dateText(d) { return d.toLocaleDateString({ en: 'en-GB', jv: 'jv-ID', ru: 'ru-RU', ja: 'ja-JP' }[document.documentElement.lang] || 'id-ID', { day: 'numeric', month: 'long', year: 'numeric' }); }
+  function timeText(d) {
+    const offset = -d.getTimezoneOffset() / 60;
+    const zone = { 7: 'WIB', 8: 'WITA', 9: 'WIT' }[offset] || 'GMT' + (offset >= 0 ? '+' : '') + offset;
+    return [d.getHours(), d.getMinutes(), d.getSeconds()].map(n => String(n).padStart(2, '0')).join(':') + ' ' + zone;
+  }
+
+  const read = () => {
+    try { const a = JSON.parse(store.get('nxHistory')); return Array.isArray(a) ? a : []; }
+    catch { return []; }
+  };
+  const save = a => store.set('nxHistory', JSON.stringify(a.slice(0, 100)));
+  let sourceUrl = '';
+  $('mainActionBtn').addEventListener('click', () => { sourceUrl = $('url').value.trim(); }, true);
+
+  function record(type) {
+    if (!sourceUrl) return;
+    const list = read(), now = Date.now();
+    if (list[0] && list[0].url === sourceUrl && list[0].type === type && now - list[0].time < 60000) return;
+    const title = $('capBox').style.display === 'block' ? $('capText').innerText : '';
+    list.unshift({ url: sourceUrl, type, title, time: now });
+    save(list);
+  }
+  $('videoLink').addEventListener('click', () => record('Video'));
+  $('audioLink').addEventListener('click', () => record('MP3'));
+  $('galleryContent').addEventListener('click', e => e.target.closest('a') && record('Foto'));
+
+  function el(tag, text, parent) {
+    const n = document.createElement(tag);
+    n.textContent = text;
+    parent.appendChild(n);
+    return n;
+  }
+  function render() {
+    const list = read(), box = $('nxList');
+    box.textContent = '';
+    $('nxClear').style.display = list.length ? 'flex' : 'none';
+    if (!list.length) return void el('p', 'Belum ada riwayat. Simpan video, MP3, atau foto agar tercatat di sini.', box);
+    list.forEach((item, i) => {
+      const card = el('div', '', box), d = new Date(item.time);
+      card.className = 'nx-card';
+      const head = el('h4', '', card), icon = el('i', '', head);
+      icon.dataset.lucide = { Video: 'video', MP3: 'music', Foto: 'image' }[item.type] || 'file';
+      el('span', '#' + (i + 1) + ' ' + item.type, head);
+      el('p', item.title || 'Tanpa judul', card);
+      el('small', item.url, card);
+      el('small', dateText(d) + ', ' + timeText(d), card);
+      el('button', 'Download lagi', card).onclick = () => again(item.url);
+      el('button', 'Hapus', card).onclick = () => { const a = read(); a.splice(i, 1); save(a); render(); };
+    });
+    icons();
+  }
+
+  let armed;
+  const label = $('nxClear').querySelector('span');
+  $('nxClear').onclick = () => {
+    if (!armed) {
+      label.textContent = 'Ketuk sekali lagi untuk menghapus';
+      armed = setTimeout(disarm, 3000);
+      return;
+    }
+    disarm(); save([]); render();
+  };
+  function disarm() { clearTimeout(armed); armed = null; label.textContent = 'Hapus semua history'; }
+
+  function again(url) {
+    toggle(false);
+    $('url').value = url;
+    $('buttons').style.display = 'none';
+    $('mainActionBtn').style.display = 'flex';
+    $('mainActionBtn').click();
+  }
+
+  icons();
+})();
+</script>
+<script>
+(() => {
+const T = `Downloader TikTok PRO|TikTok Downloader PRO|Pangundhuh TikTok PRO|Загрузчик TikTok PRO|TikTokダウンローダー PRO
+Tempel tautan video di sini|Paste the video link here|Tempelna link video ing kene|Вставьте ссылку на видео|動画のリンクを貼り付け
+Download Sekarang|Download Now|Undhuh Saiki|Скачать сейчас|今すぐダウンロード
+Sistem siap digunakan|System ready|Sistem siap dienggo|Система готова|システム準備完了
+Menghubungkan ke API...|Connecting to API...|Nyambung menyang API...|Подключение к API...|APIに接続中...
+Menguraikan media...|Processing media...|Ngolah media...|Обработка медиа...|メディアを解析中...
+Berhasil!|Success!|Kasil!|Готово!|成功しました！
+Tautan tidak didukung!|Link not supported!|Link ora didhukung!|Ссылка не поддерживается!|対応していないリンクです！
+Gagal mengunduh.|Download failed.|Gagal ngundhuh.|Ошибка загрузки.|ダウンロードに失敗しました。
+Caption:|Caption:|Katrangan:|Подпись:|キャプション：
+Simpan Video|Save Video|Simpen Video|Сохранить видео|動画を保存
+Simpan MP3|Save MP3|Simpen MP3|Сохранить MP3|MP3を保存
+Buka Galeri Foto|Open Photo Gallery|Bukak Galeri Foto|Открыть галерею|写真ギャラリーを開く
+Coba Link Lain|Try Another Link|Cobanen Link Liya|Другая ссылка|別のリンクを試す
+Tutup Galeri|Close Gallery|Tutup Galeri|Закрыть галерею|ギャラリーを閉じる
+Developer:|Developer:|Pangembang:|Разработчик:|開発者：
+Developer: FIQRI NAUFAL MAHARDIKA|Developer: FIQRI NAUFAL MAHARDIKA|Pangembang: FIQRI NAUFAL MAHARDIKA|Разработчик: FIQRI NAUFAL MAHARDIKA|開発者：FIQRI NAUFAL MAHARDIKA
+Developer FIQRI|Developer FIQRI|Pangembang FIQRI|Разработчик FIQRI|開発者 FIQRI
+Tutup|Close|Tutup|Закрыть|閉じる
+Menu|Menu|Menu|Меню|メニュー
+Pengaturan|Settings|Setelan|Настройки|設定
+History|History|Riwayat|История|履歴
+Mobile Display|Mobile Display|Tampilan HP|Мобильный экран|モバイル表示
+PC Display|PC Display|Tampilan PC|Экран ПК|PC表示
+Bahasa|Language|Basa|Язык|言語
+Pengaturan tema|Theme Settings|Setelan Tema|Настройка темы|テーマ設定
+Default Dark Cyber|Default Dark Cyber|Cyber Peteng Asli|Тёмный кибер|標準ダークサイバー
+Neon Cyan|Neon Cyan|Neon Biru Enom|Неоновый голубой|ネオンシアン
+Purple Galaxy|Purple Galaxy|Galaksi Ungu|Фиолетовая галактика|パープルギャラクシー
+Matrix Green|Matrix Green|Matrix Ijo|Зелёная матрица|マトリックスグリーン
+Crimson Red|Crimson Red|Abang Tuwa|Багровый|クリムゾンレッド
+Reset Theme|Reset Theme|Balekna Tema|Сбросить тему|テーマをリセット
+Status|Status|Status|Статус|状態
+Browser|Browser|Browser|Браузер|ブラウザ
+Perangkat|Device|Piranti|Устройство|端末
+Waktu|Time|Wektu|Время|時刻
+Versi|Version|Versi|Версия|バージョン
+Lainnya|Other|Liyane|Другой|その他
+Mobile|Mobile|HP|Мобильное|モバイル
+Desktop|Desktop|Komputer|Компьютер|デスクトップ
+🟢 ONLINE|🟢 ONLINE|🟢 ONLINE|🟢 В СЕТИ|🟢 オンライン
+🔴 OFFLINE|🔴 OFFLINE|🔴 OFFLINE|🔴 НЕ В СЕТИ|🔴 オフライン
+Hapus semua history|Clear all history|Busak kabeh riwayat|Очистить историю|履歴をすべて削除
+Ketuk sekali lagi untuk menghapus|Tap again to delete|Pencet maneh kanggo mbusak|Нажмите ещё раз для удаления|もう一度タップで削除
+Belum ada riwayat. Simpan video, MP3, atau foto agar tercatat di sini.|No history yet. Saved videos, MP3s, or photos appear here.|Durung ana riwayat. Simpen video, MP3, utawa foto supaya kacathet ing kene.|Истории пока нет. Сохранённые видео, MP3 и фото появятся здесь.|履歴はまだありません。保存した動画、MP3、写真がここに表示されます。
+Tanpa judul|Untitled|Tanpa judhul|Без названия|タイトルなし
+Download lagi|Download again|Undhuh maneh|Скачать снова|再ダウンロード
+Hapus|Delete|Busak|Удалить|削除
+File mobile.gif belum tersedia. Letakkan di folder yang sama dengan index.html.|mobile.gif is missing. Put it in the same folder as index.html.|File mobile.gif durung ana. Selehna ing folder sing padha karo index.html.|Файл mobile.gif не найден. Поместите его в папку с index.html.|mobile.gifがありません。index.htmlと同じフォルダに置いてください。
+File anime.gif tidak ditemukan. Letakkan di folder yang sama dengan index.html.|anime.gif not found. Put it in the same folder as index.html.|File anime.gif ora ketemu. Selehna ing folder sing padha karo index.html.|Файл anime.gif не найден. Поместите его в папку с index.html.|anime.gifが見つかりません。index.htmlと同じフォルダに置いてください。
+Latar GIF|GIF background|Latar GIF|GIF-фон|GIF背景
+Foto|Photo|Foto|Фото|写真
+Video|Video|Video|Видео|動画
+Download|Download|Undhuh|Скачать|ダウンロード`;
+const cols = { en: 1, jv: 2, ru: 3, ja: 4 };
+const dict = new Map(T.split('\n').map(l => { const p = l.split('|'); return [p[0], p]; }));
+const seen = new WeakMap();
+let lang = 'id';
+const word = k => (dict.has(k) && dict.get(k)[cols[lang]]) || k;
+function tr(text) {
+  const k = text.trim();
+  let m, out = word(k);
+  if ((m = k.match(/^Latar GIF (HP|PC): (ON|OFF)$/))) out = word('Latar GIF') + ' ' + m[1] + ': ' + m[2];
+  else if ((m = k.match(/^(#\d+) (Video|Foto|MP3)$/))) out = m[1] + ' ' + word(m[2]);
+  else if ((m = k.match(/^Download (#\d+)$/))) out = word('Download') + ' ' + m[1];
+  return text.replace(k, () => out);
+}
+function apply() {
+  const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  let n;
+  while ((n = w.nextNode())) {
+    if (!n.nodeValue.trim() || n.parentElement.closest('script,style,#capText,[data-noi18n]')) continue;
+    let r = seen.get(n);
+    if (!r || r.out !== n.nodeValue) r = { src: n.nodeValue };
+    r.out = tr(r.src);
+    if (n.nodeValue !== r.out) n.nodeValue = r.out;
+    seen.set(n, r);
+  }
+  document.getElementById('url').placeholder = word('Tempel tautan video di sini');
+}
+function setLang(c) {
+  lang = cols[c] ? c : 'id';
+  document.documentElement.lang = lang;
+  document.querySelectorAll('[data-lang]').forEach(b => b.classList.toggle('on', b.dataset.lang === lang));
+  try { localStorage.setItem('nxLang2', lang); } catch {}
+  apply();
+}
+document.querySelectorAll('[data-lang]').forEach(b => b.onclick = () => setLang(b.dataset.lang));
+new MutationObserver(apply).observe(document.body, { childList: true, subtree: true });
+let saved;
+try { saved = localStorage.getItem('nxLang2'); } catch {}
+setLang(saved || 'ru');
+})();
+</script>
+</body>
+</html>
